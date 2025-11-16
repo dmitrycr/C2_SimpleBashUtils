@@ -1,10 +1,44 @@
 #include "s21_cat.h" 
 
-void print_char(char c, options_cat *options) {
+int main(int argc, char **argv) {
+    options_cat options = {0};
+    return cat(argc, argv, &options);
+}
+
+static void print_char(char c, options_cat *options) {
+    int show_specSimvol = options->flag_e || options->flag_t;
+    if (show_specSimvol) {
+        if (c == '\t') {
+            printf("^I");
+        } else {
+            putchar(c);
+        }
+        if (c == '\n') {
+            printf("$");
+        } else {
+            putchar(c);
+        }
+    }
+}
+
+static int process_file(const char *filename, options_cat *options) {
+    FILE *file;
+
+    file = fopen(filename, "r");
+    if (file == NULL) {
+        perror("ERROR: ");
+        return 1;
+    }
+
+    int c;
+
+    while ((fgetc(file)) != EOF) {
+        
+    }
     
 }
 
-int cat(int argc, char *argv, options_cat *options) {
+int cat(int argc, char **argv, options_cat *options) {
     int opt;
     int options_index = 0;
 
@@ -39,11 +73,15 @@ int cat(int argc, char *argv, options_cat *options) {
         }
     }
 
-    return 0;
-}
+    if (optind >= argc) {
+        process_file(NULL, options);
+        return 0;
+    }
 
+    int ret = 0;
+    for (int i = optind; i < argc; i++) {
+        ret = 1;
+    }
 
-int main(int argc, char *argv) {
-    options_cat options = {0};
-    return cat(argc, argv, &options);
+    return ret;
 }

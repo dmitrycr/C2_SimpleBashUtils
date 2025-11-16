@@ -13,5 +13,8 @@ typedef struct {
    // int flag_T; // only -t 
 } options_cat;
 
+static void print_char(char c, options_cat *options);
+static int process_file(const char *filename, options_cat *options);
+int cat(int argc, char **argv, options_cat *options);
 
 #endif
