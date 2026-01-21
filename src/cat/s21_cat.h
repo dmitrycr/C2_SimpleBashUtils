@@ -1,20 +1,20 @@
 #ifndef S21_CAT_H
-#define S21_CAT_h
+#define S21_CAT_H
 
-#include "../common/common.h"
+// #include "../common/common.h"  // ← временно уберите, если не используется
+
+#include <getopt.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 typedef struct {
   int flag_b;
-  int flag_e;  // and flag -v
+  int flag_e;
   int flag_n;
   int flag_s;
-  int flag_t;  // and -v
-               // int flag_E; // only -e
-               // int flag_T; // only -t
+  int flag_t;
 } options_cat;
 
-static void print_char(char c, options_cat* options);
-static int process_file(const char* filename, options_cat* options);
 int cat(int argc, char** argv, options_cat* options);
 
 #endif

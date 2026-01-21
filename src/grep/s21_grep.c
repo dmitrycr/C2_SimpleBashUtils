@@ -1,3 +1,5 @@
+#define _POSIX_C_SOURCE 200809L
+
 #include "s21_grep.h"
 
 #include <stdio.h>
@@ -116,34 +118,39 @@ int process_files(char** files, int file_count, char** patterns,
 
   for (int f = 0; f < file_count; f++) {
     FILE* fp = fopen(files[f], "r");
+
+    int line_num = 0;
+
     if (!fp) {
+      // По ТЗ: ошибки можно игнорировать
       continue;
     }
 
     char* line = NULL;
     size_t len = 0;
     ssize_t read;
-    int line_num = 0;
     int file_match_count = 0;
-    bool file_has_match = false;
 
     while ((read = getline(&line, &len, fp)) != -1) {
       line_num++;
+
       bool is_match = match_any_pattern(line, patterns, pattern_count, flags);
-      if (flags.v_flag) is_match = !is_match;
+      if (flags.v_flag) {
+        is_match = !is_match;
+      }
 
       if (is_match) {
         file_match_count++;
-        file_has_match = true;
 
-        if (flags.c_flag || flags.l_flag) {
-        } else {
+        // Вывод совпадения (если не -c и не -l)
+        if (!flags.c_flag && !flags.l_flag) {
           if (multi_file) {
             printf("%s:", files[f]);
           }
           if (flags.n_flag) {
             printf("%d:", line_num);
           }
+          // Убираем завершающий \n, если есть
           if (read > 0 && line[read - 1] == '\n') {
             line[read - 1] = '\0';
           }
@@ -152,12 +159,13 @@ int process_files(char** files, int file_count, char** patterns,
       }
     }
 
+    // --- Вывод для флагов -c и -l ---
     if (flags.c_flag) {
       if (multi_file) {
         printf("%s:", files[f]);
       }
       printf("%d\n", file_match_count);
-    } else if (flags.l_flag && file_has_match) {
+    } else if (flags.l_flag && file_match_count > 0) {
       printf("%s\n", files[f]);
     }
 
@@ -188,12 +196,13 @@ int main(int argc, char* argv[]) {
 
   if (file_count == 0) {
     free_patterns(patterns, pattern_count);
-    exit(0);
+    // Нет файлов → нет совпадений
+    return 1;
   }
 
-  process_files(files, file_count, patterns, pattern_count, flags);
+  int total_matches =
+      process_files(files, file_count, patterns, pattern_count, flags);
 
   free_patterns(patterns, pattern_count);
-
-  return 0;
+  return (total_matches > 0) ? 0 : 1;
 }

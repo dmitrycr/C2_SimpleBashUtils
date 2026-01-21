@@ -5,6 +5,6 @@
 #include <stdio.h>
 #include <string.h>
 
-checkExtensionFile();
+// checkExtensionFile();
 
 #endif
